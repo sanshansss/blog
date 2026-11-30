@@ -1,0 +1,97 @@
+---
+import { allLocales, base } from '@/config'
+import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
+import Layout from '@/layouts/Layout.astro'
+import { getAllTags } from '@/utils/content'
+
+export function getStaticPaths() {
+  return allLocales.map(lang => ({
+params: {
+lang: getLangRouteParam(lang),
+},
+}))
+}
+
+const lang = getLangFromLocale(Astro.currentLocale)
+const zh = lang === 'zh'
+const title = zh ? '全文搜索' : 'Search articles'
+const tags = [
+...new Set((await Promise.all(allLocales.map(getAllTags))).flat()),
+]
+  .sort((a, b) => a.localeCompare(b, lang))
+---
+
+<Layout pageLabel={title}>
+  <main-search
+    data-url={`${base}/search-index.json`}
+    data-lang={lang}
+    data-loading={zh ? '正在载入索引…' : 'Loading the search index…'}
+    data-error={zh ? '索引加载失败。' : 'The search index could not be loaded.'}
+    data-count={zh ? '找到 {count} 篇文章' : '{count} matching articles'}
+    data-empty={zh ? '没有符合条件的文章。' : 'No matching articles.'}
+    data-initial={zh ? '输入关键词，或选一个标签浏览。' : 'Enter a keyword or browse by tag.'}
+  >
+    <h1>{title}</h1>
+    <noscript><p>{zh ? '全文搜索需要 JavaScript。你也可以从站点导航浏览标签。' : 'Full-text search requires JavaScript. You can also browse tags from the site navigation.'}</p></noscript>
+    <form role="search" hidden>
+      <label>{zh ? '搜索词' : 'Keywords'}
+        <input name="q" type="search" placeholder={zh ? '例如：稀疏性、轨道、MATLAB' : 'Try orbit, dynamics or MATLAB'} autocomplete="off" />
+      </label>
+      <label>{zh ? '标签' : 'Tag'}
+        <select name="tag">
+          <option value="">{zh ? '所有标签' : 'All tags'}</option>
+          {tags.map(tag => <option>{tag}</option>)}
+        </select>
+      </label>
+      <button type="submit">{zh ? '搜索' : 'Search'}</button>
+    </form>
+    <p role="status" data-status></p>
+    <button type="button" data-retry hidden>{zh ? '重试' : 'Retry'}</button>
+    <ol data-results></ol>
+    <template>
+      <li><a></a><p></p><small></small></li>
+    </template>
+  </main-search>
+</Layout>
+
+<style is:global>
+  main-search { display: block; min-width: 0; --search-rule: oklch(var(--un-preset-theme-colors-secondary) / .3); }
+  main-search h1 { font-size: clamp(1.7rem, 3.8vw, 2.45rem); font-weight: 650; }
+  main-search form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) auto; align-items: end; gap: .6rem; margin-block: 1.2rem .8rem; }
+  main-search label { display: grid; gap: .25rem; min-width: 0; }
+  main-search :is(input, select, button) { width: 100%; min-height: 2.65rem; padding: .4rem .6rem; border: 1px solid var(--search-rule); border-radius: .25rem; background: transparent; color: inherit; }
+  main-search button { width: auto; cursor: pointer; }
+  main-search [data-status] { font-size: .9rem; }
+  main-search li { padding-block: .9rem; border-bottom: 1px solid var(--search-rule); overflow-wrap: anywhere; }
+  main-search li a { font-size: 1.1rem; font-weight: 650; text-decoration: underline; text-underline-offset: .23em; }
+  main-search li p { margin-block: .3rem; }
+  main-search li small { opacity: .8; }
+  main-search [hidden] { display: none !important; }
+  .dark main-search { color-scheme: dark; }
+  @media (max-width: 1023px) {
+    body:has(main-search) nav[aria-label="Site Navigation"] { margin-bottom: 1.65rem; }
+    body:has(main-search) nav[aria-label="Site Navigation"] ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  }
+  @media (max-width: 520px) {
+    main-search form { grid-template-columns: minmax(0, 1fr) auto; }
+    main-search label:first-child { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+import { mountSearch } from '@/scripts/search'
+
+class MainSearch extends HTMLElement {
+  private dispose?: () => void
+
+  connectedCallback() {
+    this.dispose = mountSearch(this)
+  }
+
+  disconnectedCallback() {
+    this.dispose?.()
+  }
+}
+
+customElements.define('main-search', MainSearch)
+</script>

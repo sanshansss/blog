@@ -1,0 +1,21 @@
+---
+import '@/styles/research.css'
+
+interface Props {
+  id: string
+  title: string
+  evidence: string
+  caption: string
+}
+
+const { id, title, evidence, caption } = Astro.props
+---
+
+<details id={id} class="research-fold no-heti font-sans">
+  <summary id={`${id}-title`}>{title}</summary>
+  <figure class="research-figure" aria-labelledby={`${id}-title`}>
+    <div class="research-evidence">{evidence}</div>
+    <slot />
+    <figcaption>{caption}</figcaption>
+  </figure>
+</details>

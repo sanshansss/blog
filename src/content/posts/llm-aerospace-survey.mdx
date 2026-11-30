@@ -1,6 +1,7 @@
 ---
 title: 大模型在航天任务中的已有工作：一份文献综述
 published: 2026-11-23
+cover: ./_images/endeavour-hubble.webp
 description: 三十余篇公开文献的横向梳理：六个研究领域、五个彼此不可比的评测基准，以及三点相对确定的判断。
 tags:
   - 文献综述
@@ -10,10 +11,14 @@ tags:
 lang: zh
 abbrlink: llm-aerospace-survey
 toc: true
+research:
+  - anchor: aero-benchmarks
+    label: 按任务对照航天评测基准
 ---
 
 import AeroSurveyLandscape from '@/components/figures/AeroSurveyLandscape.astro'
 import AeroAgentAuthority from '@/components/figures/AeroAgentAuthority.astro'
+import AeroBenchmarkExplorer from '@/components/research/AeroBenchmarkExplorer.astro'
 
 {/*
 姊妹篇：GNC 单机配置智能体的实践与思考（/posts/gnc-design-agent/）
@@ -47,6 +52,13 @@ import AeroAgentAuthority from '@/components/figures/AeroAgentAuthority.astro'
 
 **在轨服务与空间机器人**方向以 **SpaceMind**（arXiv:2604.14399）为代表，其架构思路也与我们在 GNC 智能体中的实践比较接近。它将知识、工具和推理拆分成三个可独立扩展的模块：带动态路由的技能库、可配置的 MCP 工具集以及可注入的推理模式技能。借助 MCP-Redis 接口层，同一套代码可以在仿真与实物环境之间直接迁移；同时系统支持技能自演化，在不微调模型权重的前提下，将操作经验沉淀为持久化的技能文件。论文报告了覆盖 5 颗卫星、3 类任务、2 种环境的 192 次闭环测试，并在零代码改动的情况下迁移到物理机器人平台，交会任务成功率达到 100%。
 
+:::figure{.source-figure-compact}
+![地球上空，奋进号航天飞机的机械臂从画面右侧伸向哈勃太空望远镜](./_images/endeavour-hubble.webp)
+
+在轨服务任务实拍。NASA 的 STS-61 任务中，奋进号机械臂接近哈勃太空望远镜。照片提供近距离操作的任务背景，与上文的 SpaceMind 评测分属不同项目。来源 [NASA Science](https://science.nasa.gov/image-detail/endeavour-and-robotic-arm/)，[媒体使用指南](https://www.nasa.gov/nasa-brand-center/images-and-media/)。
+:::
+
+
 **遥测异常检测与运维**方向可以参考 ESA 的异常检测基准对比研究（arXiv:2607.07335）。该工作基于 ESA-ADB 数据集，系统比较了多尺度卷积网络、图卷积网络、图注意力网络等监督方法，以及椭圆包络、经验累积分布离群检测等非监督方法，并专门评测了运行时间与可扩展性——这两项指标在工程落地时往往比单一精度分数更关键。另外，**ATSADBench**（arXiv:2601.12448）提供了首个专门面向航天时序数据的异常检测基准。
 
 **需求工程与 MBSE** 领域可以关注基于推理时干预的方法（arXiv:2503.14130）。它既不依赖微调，也不单纯依赖提示词，而是通过在推理阶段干预模型内部状态来实现细粒度控制，并在 Capella 的 SysML 模型图表示上检查需求是否得到满足。这条路线正好对应需求、架构、行为协同建模中容易缺失的验证环节。此外，也有工作使用模块化检索增强生成流水线，结合任务简报与工程标准自动起草需求文档，并在真实任务资料上做过验证。
@@ -64,6 +76,8 @@ import AeroAgentAuthority from '@/components/figures/AeroAgentAuthority.astro'
 - **ESA-ADB**：目前唯一基于真实在轨数据的基准，来自 ESA 三个实际任务的遥测记录与人工标注异常，已经衍生出多项横向对比研究。它的优势是数据真实且可复现，但范围仅限于异常检测。
 
 整体来看，这五个基准大致覆盖了知识、规划、态势和运维几个环节，但彼此的任务定义、评价指标和成功标准互不相通，尚无法在统一口径下横向比较不同系统的综合工程能力。
+
+<AeroBenchmarkExplorer />
 
 ## 四、三点判断
 

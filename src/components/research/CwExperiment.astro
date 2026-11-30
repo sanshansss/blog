@@ -1,0 +1,102 @@
+---
+import { trajectoryGeometry } from '@/scripts/research/cw'
+import ResearchFigure from './ResearchFigure.astro'
+
+interface Props { lang: 'zh' | 'en' }
+const { lang } = Astro.props
+const zh = lang === 'zh'
+const id = 'cw-experiment'
+const initial = trajectoryGeometry(1, 0, true)
+const point = initial.project({ along: 0, radial: 1 })
+const play = zh ? '播放' : 'Play'
+const pause = zh ? '暂停' : 'Pause'
+---
+
+<ResearchFigure
+  {id}
+  title={zh ? '绕飞会在一圈后闭合吗？' : 'Does the fly-around close after one orbit?'}
+  evidence={zh ? '理论计算 · 线性模型' : 'Analytical calculation · linear model'}
+  caption={zh
+    ? 'CW 模型假设参考目标沿圆轨道运动，相对距离远小于轨道半径。n 为参考轨道角速度，x₀ 为初始径向偏移。横纵轴以 x₀ 归一化并等比例绘制。每圈沿轨漂移为 −6πδ x₀。'
+    : 'The CW model assumes a circular chief orbit and a small separation relative to the orbital radius. The chief mean motion is n and the initial radial offset is x₀. Both axes use the same scale in units of x₀. Along-track drift per orbit is −6πδ x₀.'}
+>
+  <cw-experiment data-play={play} data-pause={pause}>
+    <p>{zh
+      ? '把沿轨初速设为 (−2 + δ) n x₀。试着把 δ 从 0 调到 0.1，比较起点、终点和零偏差轨迹。'
+      : 'Set the initial along-track velocity to (−2 + δ) n x₀. Change δ from 0 to 0.1 and compare the start, endpoint and zero-offset trajectory.'}</p>
+    <svg
+      class="research-chart cw-chart"
+      viewBox="0 0 580 258"
+      role="img"
+      aria-label={zh ? 'CW 相对轨迹图，横轴沿轨、纵轴径向，空心圆为起点，实心圆为当前点' : 'CW trajectory, with along-track on the horizontal axis, radial on the vertical axis, an open start marker and a filled current marker'}
+    >
+      <line x1="25" x2="554" y1="120" y2="120" />
+      <line x1="290" x2="290" y1="18" y2="224" />
+      <text x="298" y="23">{zh ? '径向 x/x₀' : 'Radial x/x₀'}</text>
+      <text x="554" y="145" text-anchor="end">{zh ? '沿轨 y/x₀' : 'Along-track y/x₀'}</text>
+      <path data-reference d={initial.baseline} stroke="var(--lab-reference)" fill="none" stroke-width="1.5" stroke-dasharray="4 4" />
+      <path data-trace d={initial.path} stroke="var(--lab-accent)" fill="none" stroke-width="2.2" />
+      <circle data-start cx={point.x} cy={point.y} r="5" fill="var(--lab-paper)" stroke="var(--lab-accent)" stroke-width="2" />
+      <circle data-marker cx={point.x} cy={point.y} r="3" fill="var(--lab-accent)" />
+      <line data-scale x1="25" x2={25 + initial.scale} y1="231" y2="231" style="stroke: var(--lab-muted)" />
+      <text x="25" y="250">1 x₀</text>
+    </svg>
+    <div data-enhancement hidden>
+      <div class="cw-parameters">
+        <div>
+          <label for={`${id}-error`}>{zh ? '速度偏差 δ' : 'Velocity offset δ'}</label>
+          <div class="cw-offset">
+            <input id={`${id}-error`} data-error type="range" min="-.25" max=".25" step=".001" value="0" />
+            <input data-number type="number" min="-.25" max=".25" step=".001" value="0" aria-label={zh ? '输入速度偏差 δ' : 'Enter velocity offset δ'} />
+          </div>
+        </div>
+        <div>
+          <label for={`${id}-phase`}>{zh ? '轨道时间（圈）' : 'Elapsed time (orbits)'} <output data-phase-value for={`${id}-phase`}>0.00</output></label>
+          <input id={`${id}-phase`} data-phase type="range" min="0" max="1" step=".001" value="0" />
+        </div>
+      </div>
+      <div class="research-controls">
+        <button type="button" data-play-toggle>{play}</button>
+        <button type="button" data-reset>{zh ? '重置' : 'Reset'}</button>
+        <label>{zh ? '显示圈数' : 'Orbit window'} <select data-window>
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        </select></label>
+        <label class="cw-reference"><input type="checkbox" data-show-reference checked /> {zh ? '零偏差参考' : 'Zero-offset reference'}</label>
+      </div>
+      <dl class="cw-readout">
+        <div><dt>{zh ? '当前径向 x/x₀' : 'Radial x/x₀'}</dt><dd data-radial>1.000</dd></div>
+        <div><dt>{zh ? '当前沿轨 y/x₀' : 'Along-track y/x₀'}</dt><dd data-along>0.000</dd></div>
+        <div><dt>{zh ? '每圈沿轨漂移 / x₀' : 'Drift per orbit / x₀'}</dt><dd data-drift>0.000</dd></div>
+      </dl>
+    </div>
+  </cw-experiment>
+</ResearchFigure>
+
+<style>
+  cw-experiment { display: block; }
+  .cw-parameters, .cw-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .4rem 1rem; }
+  .cw-offset { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: .5rem; align-items: center; }
+  .cw-parameters { margin-bottom: .65rem; }
+  .cw-readout { margin-top: .8rem; }
+  .cw-readout dt { color: var(--lab-muted); font-size: .8rem; }
+  .cw-readout dd { font-family: ui-monospace, monospace; }
+  .cw-reference { color: var(--lab-reference); }
+</style>
+
+<script>
+import { mountCw } from '@/scripts/research/mount-cw'
+
+class CwExperiment extends HTMLElement {
+  private dispose?: () => void
+
+  connectedCallback() {
+    this.dispose = mountCw(this)
+  }
+
+  disconnectedCallback() {
+    this.dispose?.()
+  }
+}
+
+customElements.define('cw-experiment', CwExperiment)
+</script>

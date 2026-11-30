@@ -1,7 +1,9 @@
 ---
 import type { Language } from '@/i18n/config'
 import type { Post } from '@/types'
+import { Image } from 'astro:assets'
 import PostDate from '@/components/PostDate.astro'
+import { base } from '@/config'
 import { getPostPath } from '@/i18n/path'
 import { getPostDescription } from '@/utils/description'
 
@@ -18,7 +20,7 @@ const { posts, lang, editorial = false } = Astro.props
   {posts.map((post, index) => {
     const slug = post.data.abbrlink || post.id
     const tags = post.data.tags ?? []
-    const hasCover = Boolean(post.data.cover)
+    const cover = post.data.cover
     const description = getPostDescription(post, 'list')
 
     return (
@@ -38,15 +40,32 @@ const { posts, lang, editorial = false } = Astro.props
             : 'home-card-link group flex h-full flex-col rounded-xl border border-secondary/12 bg-secondary/[0.04] p-4.5 hover:(border-secondary/25 bg-secondary/[0.08])'}
         >
           {editorial && <span class="editorial-card-arrow" aria-hidden="true">→</span>}
-          {/* cover slot — renders only when the post declares `cover` */}
-          {!editorial && hasCover && (
-            <div class="mb-3.5 overflow-hidden rounded-lg bg-secondary/5">
-              <img
-                src={post.data.cover}
-                alt=""
-                loading="lazy"
-                class="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-              />
+          {cover && (
+            <div class={editorial ? 'editorial-cover' : 'mb-3.5 overflow-hidden rounded-lg bg-secondary/5'}>
+              {typeof cover === 'string'
+? (
+                <img
+                  src={cover.startsWith('/') && !cover.startsWith('//')
+? `${base}${cover}`
+: cover}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class={editorial ? undefined : 'aspect-16/9 w-full object-cover'}
+                />
+              )
+: (
+                <Image
+                  src={cover}
+                  alt=""
+                  width={Math.min(cover.width, 760)}
+                  loading={editorial && index === 0
+? 'eager'
+: 'lazy'}
+                  decoding="async"
+                  class={editorial ? undefined : 'aspect-16/9 w-full object-cover'}
+                />
+              )}
             </div>
           )}
 

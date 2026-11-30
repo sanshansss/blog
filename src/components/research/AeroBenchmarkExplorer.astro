@@ -1,0 +1,95 @@
+---
+import ResearchFigure from './ResearchFigure.astro'
+
+const benchmarks = [
+  {
+name: 'AstroAgentBench',
+area: '规划',
+input: '航天规划案例',
+task: '提交可执行的规划产物，交由外部验证器检查',
+},
+  {
+name: 'AstroMind',
+area: '态势感知',
+input: '动力学仿真、真实观测约束与多源情报',
+task: '推断意图、估计机动参数、评估威胁',
+},
+  {
+name: 'ATSADBench',
+area: '异常检测',
+input: '按异常类型、变量数和反馈场景组织的时序任务',
+task: '直接标注异常，或基于预测检测异常',
+},
+  {
+name: 'APBench',
+area: '知识问答',
+input: '基础到高阶航天科学题目',
+task: '知识问答、多步推理与符号计算',
+},
+  {
+name: 'ESA-ADB',
+area: '异常检测',
+input: 'ESA 实际在轨遥测与人工标注',
+task: '在实际任务遥测记录中检测异常',
+},
+]
+---
+
+<ResearchFigure
+  id="aero-benchmarks"
+  title="这些航天评测各自测什么？"
+  evidence="本文综述 · 文献整理"
+  caption="内容来自本节列出的五个基准。各基准的任务和评价口径不同，选中「异常检测」可对照两者的数据来源。"
+>
+  <benchmark-explorer>
+    <label data-filter hidden>筛选任务
+      <select>
+        <option value="">全部任务</option>
+        {Array.from(new Set(benchmarks.map(row => row.area))).map(area => <option>{area}</option>)}
+      </select>
+    </label>
+    <ul class="benchmark-list">
+      {benchmarks.map(row => (
+        <li data-area={row.area}>
+          <strong>{row.name}</strong>
+          <dl><div><dt>输入</dt><dd>{row.input}</dd></div><div><dt>任务</dt><dd>{row.task}</dd></div></dl>
+        </li>
+      ))}
+    </ul>
+  </benchmark-explorer>
+</ResearchFigure>
+
+<style>
+  benchmark-explorer { display: block; margin-top: .65rem; }
+  select { margin-inline-start: .4rem; }
+  .benchmark-list { list-style: none; padding: 0; margin: .55rem 0 0; }
+  .benchmark-list li { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: .25rem .7rem; border-top: 1px solid var(--lab-line); padding-block: .58rem; }
+  .benchmark-list dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .8rem; }
+  .benchmark-list dt { color: var(--lab-muted); font-weight: 600; font-size: .79rem; }
+  @media (max-width: 580px) { .benchmark-list li { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+class BenchmarkExplorer extends HTMLElement {
+  private events?: AbortController
+
+  connectedCallback() {
+    this.events = new AbortController()
+    const filter = this.querySelector<HTMLElement>('[data-filter]')!
+    const select = filter.querySelector('select')!
+    const rows = this.querySelectorAll<HTMLElement>('[data-area]')
+    select.addEventListener('change', () => {
+      rows.forEach((row) => {
+        row.hidden = Boolean(select.value && row.dataset.area !== select.value)
+      })
+    }, { signal: this.events.signal })
+    filter.hidden = false
+  }
+
+  disconnectedCallback() {
+    this.events?.abort()
+  }
+}
+
+customElements.define('benchmark-explorer', BenchmarkExplorer)
+</script>

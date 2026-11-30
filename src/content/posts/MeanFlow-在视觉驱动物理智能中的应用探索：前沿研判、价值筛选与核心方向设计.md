@@ -1,6 +1,7 @@
 ---
 title: MeanFlow 在视觉驱动物理智能中的应用探索：前沿研判、价值筛选与核心方向设计
 published: 2026-11-26
+cover: ./_images/meanflow-imagenet-sample.webp
 description: 系统调研 MeanFlow、Improved MeanFlow 及条件生成机制在航天视觉智能、机器人控制、视觉世界模型与生成式物理建模中的前沿进展，辨析视觉生成质量与物理忠实度鸿沟，并筛选设计四个高价值独立研究方向。
 tags:
   - MeanFlow
@@ -27,7 +28,20 @@ Kaiming He 团队于 2025 年 5 月提出的 MeanFlow 及其后续演进（Impro
 $$
 u(z_t, r, t) = v(z_t, t) - (t - r)\frac{d}{dt}u(z_t, r, t), \quad \text{其中 } \frac{d}{dt}u(z_t, r, t) = v(z_t, t)\partial_z u + \partial_t u
 $$
+:::figure{.source-figure-plate}
+![左图对比沿轨迹切线方向的瞬时速度和沿端点位移方向的平均速度，右侧三图显示不同终点时刻的平均速度场](./_images/meanflow-average-velocity.webp)
+
+瞬时速度沿曲线切线，区间平均速度与两端点的位移同向。右侧三幅图展示了不同终点时刻对应的平均速度场。来源 [Geng 等，Mean Flows for One-step Generative Modeling，图 3](https://arxiv.org/html/2505.13447v1#S4.F3)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，转为 WebP。
+:::
+
 训练阶段，该方法通过自动微分的雅可比-向量积（JVP，切向量为 $[v, 0, 1]$）计算全导数，并对回归目标 $u_{\text{tgt}}$ 施加截断梯度（stop-gradient）；采样阶段仅需单次前向计算 $z_0 = z_1 - u_\theta(z_1, 0, 1)$ 即可完成 1-NFE 生成，同时原生支持任意少步采样 $z_r = z_t - (t-r)u_\theta(z_t, r, t)$ 以及无额外推理开销的无分类器引导（CFG）。MeanFlow 无需预训练教师蒸馏或离散化课程，从零训练即在 ImageNet 256×256 上取得 3.43 FID（1-NFE），较此前同类单步方法相对提升 50%–70%。
+
+:::figure{.source-figure-sample}
+![MeanFlow 单步生成的一张巨石建筑黑白图像](./_images/meanflow-imagenet-sample.webp)
+
+原论文的 ImageNet 单步生成样例，对应本文讨论的视觉生成质量。来源 [Geng 等，图 1](https://arxiv.org/html/2505.13447v1#S0.F1)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，选取其中一张并转为 WebP。
+:::
+
 2025 年底至 2026 年，Kaiming He 团队及学界围绕训练稳定性、数据流形对齐、弯曲几何与控制稳定性迅速推进了多条理论分支，同时也揭示了将 MeanFlow 迁移至物理系统时必须直面的固有短板：
 
 | 方法与代表文献 | 核心机制与关键改进 | 典型基准表现 | 面向物理智能的关键启示与局限 |

@@ -56,14 +56,49 @@ export function rehypeCodeCopyButton() {
       }
 
       node._hasCopyButton = true
+      const codeText = (element) => {
+        if (element.type === 'text')
+          return element.value
+        return (element.children ?? []).map(codeText).join('')
+      }
+      const lineCount = codeText(node).trimEnd().split('\n').length
+      const language = node.properties?.dataLanguage
+      const summary = {
+        type: 'element',
+        tagName: 'summary',
+        properties: {},
+        children: [
+          {
+            type: 'text',
+            value: language && language !== 'text'
+              ? String(language)
+              : 'Code',
+          },
+          {
+            type: 'element',
+            tagName: 'span',
+            properties: {
+              className: ['code-line-count'],
+            },
+            children: [
+              {
+                type: 'text',
+                value: String(lineCount),
+              },
+            ],
+          },
+        ],
+      }
 
       parent.children[index] = {
         type: 'element',
-        tagName: 'div',
+        tagName: 'details',
         properties: {
           className: ['code-block-wrapper'],
+          open: lineCount <= 16,
         },
         children: [
+          summary,
           {
             type: 'element',
             tagName: 'button',

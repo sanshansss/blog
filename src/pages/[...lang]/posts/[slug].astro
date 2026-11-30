@@ -9,8 +9,9 @@ import BackButton from '@/components/Widgets/BackButton.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import { allLocales } from '@/config'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
+import { getPostPath } from '@/i18n/path'
 import Layout from '@/layouts/Layout.astro'
-import { checkPostSlugDuplication } from '@/utils/content'
+import { checkPostSlugDuplication, getPosts } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 
 export async function getStaticPaths() {
@@ -81,6 +82,18 @@ const currentLang = getLangFromLocale(Astro.currentLocale)
 const slug = post.data.abbrlink || post.id
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
+const zh = currentLang === 'zh'
+const tags = new Set(post.data.tags.map(tag => tag.toLowerCase()))
+const related = (await getPosts(currentLang)).flatMap((candidate) => {
+  if (candidate.id === post.id)
+    return []
+  const shared = candidate.data.tags.filter(tag => tags.has(tag.toLowerCase()))
+  return shared.length
+? [
+{ candidate, shared },
+]
+: []
+}).sort((a, b) => b.shared.length - a.shared.length).slice(0, 3)
 ---
 
 <Layout
@@ -135,6 +148,16 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post)
           lang={currentLang}
         />
       )}
+      {related.length > 0 && (
+        <nav class="related-posts" aria-labelledby="related-title">
+          <h2 id="related-title">{zh ? '延伸阅读' : 'Related articles'}</h2>
+          <ul>
+            {related.map(({ candidate, shared }) => (
+              <li><a href={getPostPath(candidate.data.abbrlink || candidate.id, currentLang)}>{candidate.data.title}</a><small>{shared.join(' · ')}</small></li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <Comment />
     </div>
   </article>
@@ -149,6 +172,10 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post)
     font-size: clamp(2.125rem, 4vw, 3rem);
     line-height: 1.15;
   }
+
+  .related-posts { margin-block: 1.65rem; }
+  .related-posts li { overflow-wrap: anywhere; }
+  .related-posts small { display: block; opacity: .8; }
 
   @media (min-width: 1152px) {
     .post-article {

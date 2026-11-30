@@ -99,6 +99,29 @@ export function remarkContainerDirectives() {
         return
       }
 
+      if (type === 'figure') {
+        const [image, caption] = node.children
+        if (node.children.length !== 2 || image?.children?.length !== 1 || image.children[0].type !== 'image' || caption?.type !== 'paragraph')
+          throw new Error(':::figure requires a Markdown image and a separate caption paragraph')
+        node.data = {
+          hName: 'figure',
+          hProperties: {
+            className: ['source-figure', node.attributes?.class].filter(Boolean),
+          },
+        }
+        image.data = {
+          hName: 'div',
+          hProperties: {
+            className: ['source-figure-media'],
+            tabIndex: node.attributes?.class === 'source-figure-plate'
+              ? 0
+              : undefined,
+          },
+        }
+        caption.data = { hName: 'figcaption' }
+        return
+      }
+
       // Gallery Containers
       if (type === 'gallery') {
         // Remove label if exists

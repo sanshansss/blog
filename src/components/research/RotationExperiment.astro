@@ -1,0 +1,158 @@
+---
+import { rotationComparison } from '@/scripts/research/rotations'
+import ResearchFigure from './ResearchFigure.astro'
+
+interface Props { lang: 'zh' | 'en' }
+const { lang } = Astro.props
+const zh = lang === 'zh'
+const axes = ['X', 'Y', 'Z']
+const defaults = [35, 25, 55] as const
+const initial = rotationComparison(defaults, -38, 22)
+const id = 'rotation-experiment'
+---
+
+<ResearchFigure
+  {id}
+  title={zh ? '同样的角度，换个顺序会怎样？' : 'Same angles, different order'}
+  evidence={zh ? '理论计算 · 刚体运动学' : 'Analytical calculation · rigid-body kinematics'}
+  caption={zh
+    ? '按标注顺序，绕固定参考系的轴进行右手主动旋转，比较两个最终姿态。坐标轴附着在物体上；视角只改变正交投影。姿态夹角取两姿态间最短的旋转角。'
+    : 'Apply right-handed active rotations about fixed world axes in the listed order. The labeled axes move with the body. The camera changes the orthographic projection only. The attitude difference is the smallest rotation angle between the two orientations.'}
+>
+  <rotation-experiment>
+    <p>{zh ? '先把三个角清零，然后只调一条轴，再调第二条轴。观察姿态夹角何时开始变化。' : 'Zero all three angles, then change one axis and add a second. Watch when the attitude difference begins to change.'}</p>
+    <div class="rotation-views">
+      {initial.views.map((view, index) => (
+        <div>
+          <strong>{index === 0
+? 'Z → X → Y'
+: 'Y → X → Z'}</strong>
+          <svg
+            class="research-chart rotation-chart"
+            data-view
+            viewBox="0 0 284 188"
+            role="img"
+            aria-label={index === 0
+? 'Z → X → Y'
+: 'Y → X → Z'}
+          >
+            <path data-wire d={view.wire} fill="none" stroke="var(--lab-muted)" stroke-width="1.25" />
+            {view.axes.map(([x, y], i) => (
+              <g class={`rotation-axis-${i}`}>
+                <line data-axis x1="142" y1="94" x2={x} y2={y} />
+                <text data-label x={x + 3} y={y - 3}>{axes[i]}</text>
+              </g>
+            ))}
+          </svg>
+        </div>
+      ))}
+    </div>
+    <p class="rotation-difference">{zh ? '姿态夹角' : 'Attitude difference'} <output data-difference>{initial.difference.toFixed(1)}°</output></p>
+    <div data-controls hidden>
+      <div class="rotation-controls">
+        {axes.map((axis, i) => (
+          <label for={`${id}-${axis}`}>{zh
+? `绕 ${axis} 轴`
+: `About ${axis}`} <output data-angle-value>{defaults[i]}°</output>
+            <input id={`${id}-${axis}`} data-angle type="range" min="-180" max="180" step="1" value={defaults[i]} />
+          </label>
+        ))}
+      </div>
+      <div class="rotation-controls">
+        <label for={`${id}-yaw`}>{zh ? '视角方位' : 'Camera azimuth'} <output data-camera-value>-38°</output>
+          <input id={`${id}-yaw`} data-camera type="range" min="-180" max="180" step="1" value="-38" />
+        </label>
+        <label for={`${id}-pitch`}>{zh ? '视角俯仰' : 'Camera elevation'} <output data-camera-value>22°</output>
+          <input id={`${id}-pitch`} data-camera type="range" min="-90" max="90" step="1" value="22" />
+        </label>
+      </div>
+      <div class="research-controls">
+        <button type="button" data-zero>{zh ? '旋转角清零' : 'Zero rotations'}</button>
+        <button type="button" data-reset>{zh ? '重置' : 'Reset'}</button>
+      </div>
+    </div>
+  </rotation-experiment>
+</ResearchFigure>
+
+<style>
+  rotation-experiment { display: block; }
+  .rotation-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .rotation-views strong { font-family: ui-monospace, monospace; font-size: .83rem; }
+  .rotation-chart { margin-block: .2rem; }
+  .rotation-chart g { color: var(--lab-accent); }
+  .rotation-chart .rotation-axis-0 { color: var(--lab-reference); }
+  .rotation-chart .rotation-axis-2 { color: var(--lab-ink); }
+  .rotation-chart g line { stroke: currentColor; stroke-width: 1.7px; vector-effect: non-scaling-stroke; }
+  .rotation-chart g text { fill: currentColor; font-weight: 650; }
+  .rotation-difference output { margin-inline-start: .45rem; font: 650 1.05rem ui-monospace, monospace; color: var(--lab-accent); }
+  .rotation-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); column-gap: .85rem; margin-block: .4rem; }
+  .rotation-controls output { float: inline-end; }
+</style>
+
+<script>
+import { rotationComparison } from '@/scripts/research/rotations'
+
+class RotationExperiment extends HTMLElement {
+  private events?: AbortController
+
+  connectedCallback() {
+    this.events = new AbortController()
+    const options = { signal: this.events.signal }
+    const angles = Array.from(this.querySelectorAll<HTMLInputElement>('[data-angle]'))
+    const camera = Array.from(this.querySelectorAll<HTMLInputElement>('[data-camera]'))
+    const inputs = [
+      ...angles,
+      ...camera,
+    ]
+    const outputs = this.querySelectorAll('[data-angle-value], [data-camera-value]')
+    const views = Array.from(this.querySelectorAll('[data-view]'), svg => ({
+      wire: svg.querySelector('[data-wire]')!,
+      axes: svg.querySelectorAll('[data-axis]'),
+      labels: svg.querySelectorAll('[data-label]'),
+    }))
+    const difference = this.querySelector('[data-difference]')!
+
+    function update() {
+      const { views: geometry, difference: angle } = rotationComparison(
+        [angles[0].valueAsNumber, angles[1].valueAsNumber, angles[2].valueAsNumber],
+        camera[0].valueAsNumber,
+        camera[1].valueAsNumber,
+      )
+      geometry.forEach((view, i) => {
+        views[i].wire.setAttribute('d', view.wire)
+        view.axes.forEach(([x, y], j) => {
+          views[i].axes[j].setAttribute('x2', String(x))
+          views[i].axes[j].setAttribute('y2', String(y))
+          views[i].labels[j].setAttribute('x', String(x + 3))
+          views[i].labels[j].setAttribute('y', String(y - 3))
+        })
+      })
+      inputs.forEach((input, i) => {
+        outputs[i].textContent = `${input.value}°`
+      })
+      difference.textContent = `${angle.toFixed(1)}°`
+    }
+    inputs.forEach(input => input.addEventListener('input', update, options))
+    this.querySelector('[data-zero]')?.addEventListener('click', () => {
+      angles.forEach((input) => {
+        input.value = '0'
+      })
+      update()
+    }, options)
+    this.querySelector('[data-reset]')?.addEventListener('click', () => {
+      inputs.forEach((input) => {
+        input.value = input.defaultValue
+      })
+      update()
+    }, options)
+    this.querySelector<HTMLElement>('[data-controls]')!.hidden = false
+    update()
+  }
+
+  disconnectedCallback() {
+    this.events?.abort()
+  }
+}
+
+customElements.define('rotation-experiment', RotationExperiment)
+</script>

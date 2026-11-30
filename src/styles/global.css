@@ -63,13 +63,23 @@ h4:hover .heading-anchor-link svg:hover {
 
 /* Code Copy Button >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
 .code-copy-button {
-  --at-apply: 'absolute right-2.2 top-2.2 z-99 grid aspect-square w-8 cursor-pointer place-items-center uno-round-border';
-  --at-apply: 'border-secondary/15 bg-background c-secondary/80 op-0 hover:(border-primary/15 c-primary/80)';
-  transition: opacity 0.15s ease-out, background-color 0.15s ease-out;
+  --at-apply: 'absolute right-2 top-13 grid aspect-square w-8 cursor-pointer place-items-center uno-round-border';
+  --at-apply: 'border-secondary/15 bg-background c-secondary/80 hover:(border-primary/15 c-primary/80)';
+  transition: background-color 0.15s ease-out;
 }
-.code-block-wrapper:hover .code-copy-button {
-  --at-apply: 'op-100';
+.code-block-wrapper > summary {
+  min-height: 2.6rem;
+  padding: .48rem .7rem;
+  border: 1px solid oklch(var(--un-preset-theme-colors-secondary) / .2);
+  border-radius: .25rem;
+  cursor: pointer;
+  font: .82rem/1.5 system-ui, sans-serif;
 }
+.code-line-count { margin-inline-start: .55rem; opacity: .8; }
+.code-line-count::after { content: ' lines'; }
+:lang(zh) .code-line-count::after { content: ' 行'; }
+.heti .code-block-wrapper > pre { margin-block: .22rem 0; }
+.code-block-wrapper :is(button, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .icon-copy,
 .icon-check {
   --at-apply: '[grid-area:1/1] aspect-square w-50%';

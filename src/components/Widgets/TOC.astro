@@ -261,6 +261,7 @@ function setupReadingRail() {
   const content = article?.querySelector<HTMLElement>('#post-content')
   const progress = rail?.querySelector('progress')
   const percent = rail?.querySelector('.reading-percent')
+  const bar = document.querySelector<HTMLElement>('.reading-progress')
   if (!rail || !article || !content || !progress || !percent)
     return
 
@@ -281,13 +282,17 @@ function setupReadingRail() {
 
   const update = () => {
     frame = undefined
-    const bottom = content.getBoundingClientRect().bottom
-    const distance = bottom + window.scrollY - window.innerHeight
-    // Reach 100% when the last line of the article enters view.
+    const bounds = content.getBoundingClientRect()
+    const railHeight = desktop.matches ? 0 : rail!.offsetHeight
+    // Measure the article body through its last line, excluding comments and recommendations.
+    const distance = bounds.height - window.innerHeight + railHeight
     const ratio = distance > 0
-      ? window.scrollY / distance
-      : 1
-    const value = Math.floor(Math.max(0, Math.min(1, ratio)) * 100)
+      ? (railHeight - bounds.top) / distance
+      : Number(bounds.bottom <= window.innerHeight)
+    const fraction = Math.max(0, Math.min(1, ratio))
+    const value = Math.floor(fraction * 100)
+    if (bar)
+      bar.style.transform = `scaleX(${fraction})`
     if (progress.value !== value) {
       progress.value = value
       percent.textContent = `${value}%`
@@ -350,7 +355,6 @@ function setupReadingRail() {
   observer.observe(content)
   window.addEventListener('scroll', scheduleUpdate, { passive: true })
   window.addEventListener('resize', scheduleUpdate)
-  content.addEventListener('animationend', scheduleUpdate)
   toggle?.addEventListener('click', handleToggle)
   nav?.addEventListener('click', handleLinkClick)
   rail.addEventListener('keydown', handleEscape)
@@ -361,7 +365,6 @@ function setupReadingRail() {
     observer.disconnect()
     window.removeEventListener('scroll', scheduleUpdate)
     window.removeEventListener('resize', scheduleUpdate)
-    content.removeEventListener('animationend', scheduleUpdate)
     toggle?.removeEventListener('click', handleToggle)
     nav?.removeEventListener('click', handleLinkClick)
     rail.removeEventListener('keydown', handleEscape)

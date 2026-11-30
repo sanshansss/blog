@@ -29,9 +29,13 @@ const [allPosts, localTags, defaultTags] = await Promise.all([
 ])
 const project = allPosts.find(post => (post.data.abbrlink || post.id) === projectSlug)
 const posts = allPosts.filter(post => post !== project)
+const research = [project, ...posts].flatMap(post => post?.data.research.map(item => ({
+  ...item,
+  url: `${getPostPath(post.data.abbrlink || post.id, lang)}#${item.anchor}`,
+})) ?? [])
 
 const recentLabel = isChinese ? '最近文章' : 'Recent articles'
-const searchLabel = isChinese ? '搜索' : 'Search'
+const searchLabel = isChinese ? '筛选列表' : 'Filter list'
 const categories = [
   {
 label: isChinese ? '全部' : 'All',
@@ -107,22 +111,19 @@ href: getTagPath(defaultTag, defaultLocale),
     </ul>
   </section>
 
-  {project && (
-    <section class="featured-project" aria-labelledby="featured-project-title">
-      <div class="featured-copy">
-        <p class="featured-label">{isChinese ? '精选项目' : 'Selected project'}</p>
-        <h2 id="featured-project-title">{project.data.title}</h2>
-        <p>{getPostDescription(project, 'list')}</p>
-        <div class="featured-links">
-          <a href={getPostPath(projectSlug, lang)}>{isChinese ? '项目介绍' : 'Project overview'}</a>
-          <a href={projectRepo} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <ProjectOrbit />
-    </section>
+  {research.length > 0 && (
+    <details slot="home-topics" class="research-index">
+      <summary>{isChinese ? '交互实验' : 'Interactive explorations'}</summary>
+      <ul>
+        {research.map(item => (
+          <li><a href={item.url}>{item.label}</a></li>
+        ))}
+      </ul>
+    </details>
   )}
 
-  <section class="recent-articles" aria-labelledby="recent-articles-title">
+  {posts.length > 0 && (
+<section class="recent-articles" aria-labelledby="recent-articles-title">
     <home-articles>
       <div class="recent-toolbar">
         <h2 id="recent-articles-title">{recentLabel}</h2>
@@ -152,14 +153,28 @@ href: getTagPath(defaultTag, defaultLocale),
         />
       </div>
       <p class="sr-only" role="status" data-result-count data-format={isChinese ? '找到 {count} 篇文章' : 'Articles found: {count}'}></p>
-      <p class="article-empty" hidden={posts.length > 0}>
-        {posts.length === 0
-          ? (isChinese ? '暂无近期文章。' : 'No recent articles yet.')
-          : (isChinese ? '没有符合条件的文章。' : 'No matching articles.')}
+      <p class="article-empty" hidden>
+        {isChinese ? '没有符合条件的文章。' : 'No matching articles.'}
       </p>
       <PostList {posts} {lang} editorial />
     </home-articles>
   </section>
+)}
+
+  {project && (
+    <section class="featured-project" aria-labelledby="featured-project-title">
+      <div class="featured-copy">
+        <p class="featured-label">{isChinese ? '精选项目' : 'Selected project'}</p>
+        <h2 id="featured-project-title">{project.data.title}</h2>
+        <p>{getPostDescription(project, 'list')}</p>
+        <div class="featured-links">
+          <a href={getPostPath(projectSlug, lang)}>{isChinese ? '项目介绍' : 'Project overview'}</a>
+          <a href={projectRepo} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <ProjectOrbit />
+    </section>
+  )}
 </Layout>
 
 <script>

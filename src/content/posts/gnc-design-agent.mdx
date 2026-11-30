@@ -10,11 +10,15 @@ tags:
   - 技术传承
 lang: zh
 abbrlink: gnc-design-agent
+research:
+  - anchor: gnc-workflow
+    label: 逐步追踪 GNC 配置及验证
 toc: true
 ---
 
 import GncCollabArchitecture from '@/components/figures/GncCollabArchitecture.astro'
 import GncConfigStages from '@/components/figures/GncConfigStages.astro'
+import GncWorkflow from '@/components/research/GncWorkflow.astro'
 import GncMatlabChain from '@/components/figures/GncMatlabChain.astro'
 import GncRoleSplit from '@/components/figures/GncRoleSplit.astro'
 import GncEngineeringAssets from '@/components/figures/GncEngineeringAssets.astro'
@@ -117,6 +121,8 @@ import GncEngineeringAssets from '@/components/figures/GncEngineeringAssets.astr
 > 需求理解 → 知识检索 → 型号筛选 → 配置生成 → 仿真验证 → 结果评价 → 反馈修正。
 
 <GncConfigStages />
+
+<GncWorkflow />
 
 从智能体技术角度看，这实际上是一个典型的工具调用与反馈循环，具有 ReAct（Reasoning and Acting）的基本特征。
 

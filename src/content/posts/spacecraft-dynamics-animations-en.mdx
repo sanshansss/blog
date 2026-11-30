@@ -10,10 +10,17 @@ pin: 99
 lang: en
 abbrlink: spacecraft-dynamics-animations
 toc: false
+research:
+  - anchor: rotation-experiment
+    label: Compare rotation sequences in 3D
+  - anchor: cw-experiment
+    label: Change the initial velocity and test orbital closure
 ---
 
 import GithubRepo from '@/components/GithubRepo.astro'
 import SpacecraftTopicOverview from '@/components/figures/SpacecraftTopicOverview.astro'
+import CwExperiment from '@/components/research/CwExperiment.astro'
+import RotationExperiment from '@/components/research/RotationExperiment.astro'
 
 Many concepts in spacecraft dynamics are hard to build intuition for from static equations alone—such as why Euler-angle rotations do not commute, how energy dissipation destabilizes a minor-axis spin, or how relative trajectories close under the Clohessy–Wiltshire equations.
 
@@ -31,6 +38,14 @@ The collection includes:
 - CW natural fly-around and V-bar two-impulse rendezvous;
 - gravity-assist velocity changes in planet-centered and heliocentric frames;
 - reaction-wheel momentum exchange, saturation, desaturation, and CMG singular geometry.
+
+Compare two sequences using the same three angles and inspect the resulting rigid-body orientations.
+
+<RotationExperiment lang="en" />
+
+Explore the closure condition of a CW fly-around by changing the initial along-track velocity.
+
+<CwExperiment lang="en" />
 
 All rendered videos and core simulation code are available on GitHub:
 

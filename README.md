@@ -22,6 +22,38 @@ pnpm build    # 构建到 dist/
 
 写新文章用 `pnpm new-post <文件名>`，生成的 md 放在 `src/content/posts/`。
 
+## 正文配图
+
+把本地图片放在 `src/content/posts/_images/` 下，使用图块把图片、图注和出处放在一起。文章列表的配图可以在 frontmatter 中设置 `cover: ./_images/example.webp`。
+
+```markdown
+:::figure
+![方便读屏软件读出的图片内容](./_images/example.webp)
+
+说明这幅图展示了什么。[原图来源](https://example.com/image) · [授权](https://creativecommons.org/licenses/by/4.0/)
+:::
+```
+
+## 在文章中嵌入交互
+
+在 MDX 正文中导入 `src/components/research/` 下的组件，把它放在所解释的概念旁边。例如：
+
+```mdx
+import CwExperiment from '@/components/research/CwExperiment.astro'
+
+<CwExperiment lang="zh" />
+```
+
+如需从首页和文章开头直接跳到组件，在文章 frontmatter 中加入 `research`：
+
+```yaml
+research:
+  - anchor: cw-experiment
+    label: 改变初速度，观察绕飞是否闭合
+```
+
+`anchor` 应与图的 ID 一致。新的计算模块可放在 `src/scripts/research/`，图框复用 `ResearchFigure.astro`，顺序流程复用 `ProcessExplorer.astro`。通过图框的 `evidence` 和 `caption` 标注数据来源、计算假设或示意性质。
+
 推送 `master` 会自动触发 GitHub Actions 构建并部署到 Pages。
 
 ## 主题

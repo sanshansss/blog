@@ -10,10 +10,17 @@ pin: 99
 lang: zh
 abbrlink: spacecraft-dynamics-animations
 toc: false
+research:
+  - anchor: rotation-experiment
+    label: 对照不同转序的三维姿态
+  - anchor: cw-experiment
+    label: 改变初速度，观察绕飞是否闭合
 ---
 
 import GithubRepo from '@/components/GithubRepo.astro'
 import SpacecraftTopicOverview from '@/components/figures/SpacecraftTopicOverview.astro'
+import CwExperiment from '@/components/research/CwExperiment.astro'
+import RotationExperiment from '@/components/research/RotationExperiment.astro'
 
 学习空间飞行器动力学时，很多概念单看公式和静态配图并不直观——比如欧拉角转序为什么不可交换、存在能量耗散时最小惯量轴自旋为什么会发散，以及 CW 方程下的相对绕飞轨迹长什么样。
 
@@ -31,6 +38,14 @@ import SpacecraftTopicOverview from '@/components/figures/SpacecraftTopicOvervie
 - CW 自然闭合绕飞与 V-bar 双脉冲交会；
 - 引力弹弓在行星系与日心系中的速度变化；
 - 反作用轮角动量交换、饱和卸载与 CMG 奇异几何。
+
+先用同一组三轴角度比较两种转序，观察刚体最终姿态。
+
+<RotationExperiment lang="zh" />
+
+CW 自然绕飞的闭合条件，可以直接通过改变沿轨初速度来观察。
+
+<CwExperiment lang="zh" />
 
 全部成片视频与核心动力学仿真代码已整理到 GitHub：
 

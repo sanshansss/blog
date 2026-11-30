@@ -168,8 +168,9 @@ export async function generateFeed({ lang }: { lang?: Language } = {}) {
     const postContent = post.body
       ? sanitizeHtml(
           await fixRelativeImagePaths(
-            // Remove HTML comments before rendering markdown
-            markdownParser.render(post.body.replace(/<!--[\s\S]*?-->/g, '')),
+            markdownParser.render(post.body
+              .replace(/<!--[\s\S]*?-->/g, '')
+              .replace(/^:::figure(?:\{[^\n]*\})?[ \t]*\r?\n([\s\S]*?)^:::[ \t]*\r?$/gm, '$1')),
             `${url}${base}/`,
           ),
           {

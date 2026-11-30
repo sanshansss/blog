@@ -117,7 +117,7 @@ function handleClick(event: MouseEvent) {
   }
 
   const target = event.target
-  if (!(target instanceof HTMLImageElement)) {
+  if (!(target instanceof HTMLImageElement) || target.closest('a')) {
     return
   }
 

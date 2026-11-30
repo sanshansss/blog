@@ -172,6 +172,16 @@ pre.mermaid svg {
 }
 
 /* KaTeX Overflow Fix */
+.heti .katex:not(.katex-display .katex) {
+  display: inline-block;
+  max-width: 100%;
+  overflow: auto hidden;
+  padding-block: .16em;
+  margin-block: -.16em;
+  vertical-align: middle;
+  scrollbar-width: thin;
+}
+
 .katex-display {
   --at-apply: 'my-6 overflow-x-auto overflow-y-hidden scrollbar-hidden';
 }

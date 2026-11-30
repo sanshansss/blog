@@ -17,7 +17,7 @@ html.dark .home-page {
   --home-satellite: #3a342c;
 }
 
-.home-shell :is(a, button, input):focus-visible {
+.home-shell :is(a, button, input, summary):focus-visible {
   outline: 2px solid var(--home-accent);
   outline-offset: 3px;
 }
@@ -28,6 +28,7 @@ html.dark .home-page {
   align-items: center;
   gap: 1rem;
   min-height: 13.2rem;
+  margin-top: 2rem;
   padding: 1.4rem clamp(1.25rem, 2.75vw, 2.35rem);
   border: 1px solid var(--home-rule);
   border-radius: var(--home-radius);
@@ -35,6 +36,7 @@ html.dark .home-page {
 }
 
 .featured-copy { min-width: 0; }
+.featured-project:first-child { margin-top: 0; }
 .featured-label { color: var(--home-accent); font-size: 1.02rem; font-weight: 600; }
 .featured-copy h2 {
   margin-block: .28rem .45rem;
@@ -54,7 +56,12 @@ html.dark .home-page {
 }
 .featured-links a:hover { text-decoration-color: currentColor; }
 
-.recent-articles { margin-top: 1.85rem; }
+.research-index { margin-top: 1.1rem; padding-top: .75rem; border-top: 1px solid var(--home-rule); color: var(--home-muted); font-size: .9rem; }
+.research-index summary { padding-block: .35rem; cursor: pointer; }
+.research-index ul { padding-inline-start: .85rem; }
+.research-index a { display: block; padding-block: .35rem; text-decoration: underline; text-underline-offset: .23em; }
+.research-index a:hover { color: var(--home-accent); }
+
 home-articles { display: block; }
 .recent-toolbar,
 .recent-controls {
@@ -132,6 +139,22 @@ home-articles { display: block; }
   transition: border-color 140ms ease-out;
 }
 .editorial-card-link:is(:hover, :focus) { border-color: var(--home-rule-strong); }
+.editorial-card-link:has(.editorial-cover) {
+  --cover-width: clamp(5.1rem, 28%, 9.5rem);
+  --cover-inset: clamp(1rem, 1.6vw, 1.5rem);
+  padding-inline-end: calc(var(--cover-width) + var(--cover-inset) + .85rem);
+}
+.editorial-cover {
+  position: absolute;
+  inset: .95rem var(--cover-inset) auto auto;
+  width: var(--cover-width);
+  aspect-ratio: 1.12;
+  overflow: hidden;
+  border-radius: .35rem;
+  background: var(--home-rule);
+}
+.editorial-cover img { width: 100%; height: 100%; object-fit: cover; }
+.editorial-card-link:has(.editorial-cover) .editorial-card-arrow { display: none; }
 .editorial-card-arrow {
   position: absolute;
   top: .67rem;

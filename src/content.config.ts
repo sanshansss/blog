@@ -5,14 +5,17 @@ import { allLocales, themeConfig } from '@/config'
 
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     // required
     title: z.string(),
     published: z.date(),
     // optional
     description: z.string().optional().default(''),
     // optional cover image, shown inside the list card when present
-    cover: z.string().optional(),
+    cover: z.union([
+      image(),
+      z.string(),
+    ]).optional(),
     updated: z.preprocess(
       val => val === ''
         ? undefined
@@ -20,6 +23,10 @@ const posts = defineCollection({
       z.date().optional(),
     ),
     tags: z.array(z.string()).optional().default([]),
+    research: z.array(z.object({
+      anchor: z.string().regex(/^[a-z0-9-]+$/),
+      label: z.string(),
+    })).default([]),
     // Advanced
     draft: z.boolean().optional().default(false),
     pin: z.number().int().min(0).max(99).optional().default(0),

@@ -1,0 +1,102 @@
+---
+import ResearchFigure from './ResearchFigure.astro'
+
+interface Props {
+  id: string
+  title: string
+  evidence: string
+  caption: string
+  introduction: string
+  stages: { label: string, fields: { label: string, value: string }[] }[]
+}
+
+const { id, title, evidence, caption, introduction, stages } = Astro.props
+---
+
+<ResearchFigure {id} {title} {evidence} {caption}>
+  <process-explorer>
+    <p>{introduction}</p>
+    <div class="research-controls process-controls" role="group" aria-label="流程步骤" data-controls hidden>
+      {stages.map(({ label }, index) => (
+        <button
+          type="button"
+          aria-pressed={index === 0
+? 'true'
+: 'false'}
+          aria-controls={`${id}-step-${index}`}
+        >{label}</button>
+      ))}
+    </div>
+    {stages.map(({ label, fields }, index) => (
+      <section id={`${id}-step-${index}`} class="process-stage" data-stage aria-labelledby={`${id}-label-${index}`}>
+        <h4 id={`${id}-label-${index}`}>{label}</h4>
+        <dl>{fields.map(field => (<div><dt>{field.label}</dt><dd>{field.value}</dd></div>))}</dl>
+      </section>
+    ))}
+    <div class="research-controls process-pagination" data-pagination hidden>
+      <button type="button" data-previous>← 上一步</button>
+      <output data-position aria-live="polite"></output>
+      <button type="button" data-next>下一步 →</button>
+    </div>
+  </process-explorer>
+</ResearchFigure>
+
+<style>
+  process-explorer { display: block; }
+  .process-stage { margin-top: .75rem; padding: .8rem; border-inline-start: 2px solid var(--lab-accent); background: var(--lab-paper); }
+  .process-stage h4 { margin: 0 0 .45rem; color: var(--lab-accent); font-weight: 650; }
+  .process-stage dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .55rem 1rem; }
+  .process-stage dt { color: var(--lab-muted); font-weight: 600; }
+  .process-stage dd { margin-top: .15rem; overflow-wrap: anywhere; }
+  .process-pagination { margin-top: .75rem; }
+</style>
+
+<script>
+class ProcessExplorer extends HTMLElement {
+  private events?: AbortController
+
+  connectedCallback() {
+    this.events = new AbortController()
+    const options = { signal: this.events.signal }
+    const controls = this.querySelector<HTMLElement>('[data-controls]')!
+    const pagination = this.querySelector<HTMLElement>('[data-pagination]')!
+    const buttons = Array.from(controls.querySelectorAll('button'))
+    const stages = Array.from(this.querySelectorAll<HTMLElement>('[data-stage]'))
+    const previous = pagination.querySelector<HTMLButtonElement>('[data-previous]')!
+    const next = pagination.querySelector<HTMLButtonElement>('[data-next]')!
+    const position = pagination.querySelector('output')!
+    let active = 0
+
+    function select(index: number) {
+      active = index
+      buttons.forEach((button, step) => button.setAttribute('aria-pressed', String(step === active)))
+      stages.forEach((stage, step) => {
+        stage.hidden = step !== active
+      })
+      position.textContent = `${active + 1} / ${stages.length}`
+      previous.disabled = active === 0
+      next.disabled = active === stages.length - 1
+    }
+
+    buttons.forEach((button, index) => button.addEventListener('click', () => select(index), options))
+    previous.addEventListener('click', () => {
+      select(active - 1)
+      if (previous.disabled)
+        next.focus()
+    }, options)
+    next.addEventListener('click', () => {
+      select(active + 1)
+      if (next.disabled)
+        previous.focus()
+    }, options)
+    controls.hidden = pagination.hidden = false
+    select(0)
+  }
+
+  disconnectedCallback() {
+    this.events?.abort()
+  }
+}
+
+customElements.define('process-explorer', ProcessExplorer)
+</script>

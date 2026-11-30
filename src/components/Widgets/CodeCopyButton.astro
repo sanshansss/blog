@@ -16,17 +16,24 @@ async function handleCodeCopyClick(e: MouseEvent) {
     return
   }
 
-  // Copy text to clipboard
+  const zh = document.documentElement.lang === 'zh'
   try {
     await navigator.clipboard.writeText(text)
   }
-  catch (error) {
-    console.error('[CodeCopyButton] Failed to copy:', error)
+  catch {
+    const code = button.parentElement?.querySelector('pre > code')
+    if (code) {
+      const range = document.createRange()
+      range.selectNodeContents(code)
+      const selection = window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+    }
     return
   }
 
-  // Add copied state
   button.classList.add('copied')
+  button.setAttribute('aria-label', zh ? '已复制代码' : 'Code copied')
 
   // Clear existing timeout to prevent state flickering
   const existingTimeout = timeoutMap.get(button)
@@ -37,6 +44,7 @@ async function handleCodeCopyClick(e: MouseEvent) {
   // Reset state after 1.5s
   const timeoutId = window.setTimeout(() => {
     button.classList.remove('copied')
+    button.setAttribute('aria-label', zh ? '复制代码' : 'Copy code')
     timeoutMap.delete(button)
   }, 1500)
 

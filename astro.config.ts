@@ -19,6 +19,7 @@ import { remarkContainerDirectives } from './src/plugins/remark-container-direct
 import { remarkInlineSvgBlocks } from './src/plugins/remark-inline-svg-blocks.mjs'
 import { remarkLeafDirectives } from './src/plugins/remark-leaf-directives.mjs'
 import { remarkReadingTime } from './src/plugins/remark-reading-time.mjs'
+import { remarkSearchText } from './src/plugins/remark-search-text.mjs'
 
 const { url: site } = themeConfig.site
 const { imageHostURL } = themeConfig.preload ?? {}
@@ -74,6 +75,7 @@ export default defineConfig({
       remarkInlineSvgBlocks,
       remarkDirective,
       remarkMath,
+      remarkSearchText,
       remarkContainerDirectives,
       remarkLeafDirectives,
       remarkReadingTime,
