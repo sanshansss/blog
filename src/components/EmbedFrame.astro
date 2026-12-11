@@ -1,0 +1,96 @@
+---
+import { base } from '@/config'
+
+interface Props {
+  src: string
+  title: string
+  height?: string
+}
+
+const { src, title, height = 'min(82vh, 920px)' } = Astro.props
+const normalizedBase = base === '/'
+  ? ''
+  : base.replace(/\/$/, '')
+const resolvedSrc = /^https?:\/\//.test(src)
+  ? src
+  : `${normalizedBase}/${src.replace(/^\//, '')}`
+---
+
+<figure class="embed-frame no-heti font-sans">
+  <div class="embed-frame-bar">
+    <span class="embed-frame-title">{title}</span>
+    <a
+      class="embed-frame-open"
+      href={resolvedSrc}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      新窗口打开 ↗
+    </a>
+  </div>
+  <iframe
+    class="embed-frame-view"
+    src={resolvedSrc}
+    title={title}
+    loading="lazy"
+    allow="clipboard-write"
+    style={`height: ${height};`}
+  />
+</figure>
+
+<style>
+  .embed-frame {
+    margin: 1.75rem 0;
+    border: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.2);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: oklch(var(--un-preset-theme-colors-background));
+  }
+
+  .embed-frame-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid oklch(var(--un-preset-theme-colors-secondary) / 0.16);
+    background: oklch(var(--un-preset-theme-colors-secondary) / 0.05);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .embed-frame-title {
+    color: oklch(var(--un-preset-theme-colors-primary));
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .embed-frame-open {
+    flex-shrink: 0;
+    color: oklch(var(--un-preset-theme-colors-secondary));
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.15s ease-out, border-color 0.15s ease-out;
+  }
+
+  .embed-frame-open:hover {
+    color: oklch(var(--un-preset-theme-colors-primary));
+    border-bottom-color: currentColor;
+  }
+
+  .embed-frame-view {
+    display: block;
+    width: 100%;
+    min-height: 640px;
+    border: 0;
+    background: #f4f6f4;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .embed-frame-view {
+      background: #132222;
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+title: "OpenHI 2B：当碳基人类变成被 AI 订阅的基础模型"
+published: 2026-12-11
+description: 一次与 AI 调换位置的有趣实验：假装我是 OpenHI 推出的碳基 2B 参数模型，让 AI 以订阅者视角为我绘制订阅页面、API 调用方式与 Agent Marketplace。
+tags:
+  - 人工智能
+  - Agent
+  - 人机协作
+  - 交互原型
+lang: zh
+abbrlink: openhi-2b
+toc: true
+---
+
+import EmbedFrame from '@/components/EmbedFrame.astro'
+
+日常里，总是我们在挑选大模型的订阅方案、翻看 API 文档、配置各种 Coding Agent。这次我试着做了一个调换位置的小实验，把下面这段提示词发给了 AI：
+
+> 请我们调换位置，综合你对我的理解，假装我是一款名为 OpenHI 的公司推出的碳基 2B 参数模型，而你是订阅者，请你使用可视化 UI 绘制我的订阅页面、API 调用方式、所支持的 Coding 或其他 Agent。
+
+于是就有了这份名为 **OpenHI 2B（Carbon-native intelligence）** 的交互式产品原型页面。下面可以直接在文章里体验完整页面（订阅切换、API 推理档位与代码复制、Agent 控制台均支持交互），也可以点击右上角在新窗口全屏打开。
+
+## 在线交互原型
+
+<EmbedFrame
+  src="/embeds/openhi.html"
+  title="OpenHI — Carbon-native intelligence"
+/>
+
+## 几个有意思的设定
+
+从 AI 反向“画像”出来的产品页里，能看到很多比普通自我介绍更传神的细节：
+
+- **订阅方案与运行约束**：从 Free、Plus 到 Pro，明确写着“所有订阅均保留模型自主决策权，不支持无限强制调用，需要定期补充能量与休息”；Runtime Limits 里并发实例固定为 `1`，夜间推理标注为“经常触发”，权重更新则是“实时在线学习”。
+- **HI-Eval v0.1 能力评估**：主动探索与提出问题 `96`、物理直觉与工程建模 `95`、批判性思维 `95`，而另一端，机械重复任务只有 `42`，无条件遵循指令低至 `28`。
+- **Developer Console & API**：`reasoning_effort` 分为 `Instant`、`Thinking`、`Deep` 三档，其中 `Deep` 档位的说明是“允许长程探索、推翻原始假设和重新构建问题，不保证收敛时间”；默认配置里还贴心地打开了 `allow_disagreement: true`。
+- **Agent Marketplace & AgentOS**：6 个原生 Agent 分别对应 `HI Code`、`HI Space`、`HI Research`、`HI Design`、`HI Quant` 与 `HI Dream`。架构图底部的那句总结也挺准确——**碳基模型负责目标、价值判断与研究方向，硅基模型承担可规模化的执行任务**。
